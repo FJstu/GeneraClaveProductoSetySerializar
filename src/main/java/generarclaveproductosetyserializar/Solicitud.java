@@ -1,6 +1,10 @@
 package generarclaveproductosetyserializar;
 
-public class Solicitud {
+import java.io.Serializable;
+
+public class Solicitud implements Serializable {
+    private static final long seriaVersionUID = 1L;
+
     private String nombre;
     private String apellidos;
 
@@ -18,9 +22,9 @@ public class Solicitud {
     }
 
     public String generarNombreUsuario() {
-        String inicialNombre = nombre.substring(0,1).toLowerCase();
+        String nombreMinuscula = nombre.toLowerCase();
         String apellidosMinuscula = apellidos.toLowerCase();
-        return inicialNombre + apellidosMinuscula;
+        return nombreMinuscula + " " + apellidosMinuscula;
     }
 
     public String toString() {

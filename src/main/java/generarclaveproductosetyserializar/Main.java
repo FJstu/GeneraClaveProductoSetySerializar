@@ -1,10 +1,43 @@
 package generarclaveproductosetyserializar;
 
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Set;
 
 public class Main {
     public static void main() {
+        GeneradorClaves generadorClaves = new GeneradorClaves();
+        ArrayList<Solicitud> listaSolicitantes;
+
+        listaSolicitantes = crearSolicitudes();
+        mostrarSolicitantes(listaSolicitantes);
+        System.out.println("Generando claves únicas:");
+        guardarClaves(generadorClaves.generarClaves(listaSolicitantes));
+        mostrarClaves(cargarClaves());
+    }
+
+    private static void mostrarClaves(Set<Clave> clavesGeneradas) {
+
+        int contador = 1;
+
+        System.out.println("Claves generadas: ");
+        for (Clave clave : clavesGeneradas ) {
+            System.out.println("Número clave " + contador);
+            System.out.println("Clave: " + clave.getClave());
+            contador++;
+        }
+    }
+
+    private static void mostrarSolicitantes(ArrayList<Solicitud> listaSolicitantes) {
+        System.out.println("Solicitantes registrados: " + listaSolicitantes.size());
+        System.out.println("Lista de solicitantes: ");
+        for (Solicitud solicitante: listaSolicitantes) {
+            System.out.println("Solicitante: " + solicitante);
+        }
+        System.out.println();
+    }
+
+    private static ArrayList<Solicitud> crearSolicitudes() {
         ArrayList<Solicitud> listaSolicitantes = new ArrayList<>();
         listaSolicitantes.add(new Solicitud("Juan", "Pérez García"));
         listaSolicitantes.add(new Solicitud("María", "López Martínez"));
@@ -17,42 +50,27 @@ public class Main {
         listaSolicitantes.add(new Solicitud("Francisco", "Álvarez Romero"));
         listaSolicitantes.add(new Solicitud("Isabel", "Navarro Torres"));
 
-        System.out.println("Solicitantes registrados: " + listaSolicitantes.size());
-        System.out.println("Lista de solicitantes: ");
-        for (int i = 0; i < listaSolicitantes.size(); i++ ) {
-            System.out.println((i +1) + " " + listaSolicitantes.get(i));
-        }
-        System.out.println();
-
-        System.out.println("Generando claves únicas:");
-        Set<Clave> clavesGeneradas = GeneradorClaves.generarClaves(listaSolicitantes);
-
-        System.out.println("Claves generadas: ");
-        int contador = 1;
-        for (Clave clave : clavesGeneradas ) {
-            System.out.println("Clave " + contador);
-            System.out.println("Código: " + clave.getCodigo());
-            System.out.println("Solicitante: " + clave.getSolicitante());
-            System.out.println("Nombre de usuario: " + clave.getSolicitante().generarNombreUsuario());
-            contador++;
-        }
-
-        boolean todasUnicas = true;
-        ArrayList<String> codigos = new ArrayList<>();
-        for (Clave clave : clavesGeneradas ) {
-            String codigoMinusculas = clave.getCodigo().toLowerCase();
-            if (codigos.contains(codigoMinusculas)) {
-                System.out.println("Clave duplicada encontrada: " + clave.getCodigo());
-                todasUnicas = false;
-            }
-            codigos.add(codigoMinusculas);
-        }
-        if (todasUnicas) {
-            System.out.println("Todas las claves son únicas.");
-        }
-        else {
-            System.out.println("Se encontraron claves duplicadas.");
-        }
-
+    return listaSolicitantes;
     }
+
+    private static void guardarClaves(Set<Clave> clavesGeneradas) {
+        try (FileOutputStream fileOutput = new FileOutputStream("claves.ser");
+            ObjectOutputStream output = new ObjectOutputStream(fileOutput)) {
+            output.writeObject(clavesGeneradas);
+        }  catch (IOException e) {
+            System.out.println("Error al guardar: "+e.getMessage());
+        }
+    }
+
+    private static Set<Clave> cargarClaves() {
+        Set<Clave> claves = null;
+        try (FileInputStream fileInput = new FileInputStream("claves.ser");
+            ObjectInputStream input = new ObjectInputStream(fileInput)) {
+            claves = (Set<Clave>) input.readObject();
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Error al cargar: "+e.getMessage());
+        }
+        return claves;
+    }
+
 }
