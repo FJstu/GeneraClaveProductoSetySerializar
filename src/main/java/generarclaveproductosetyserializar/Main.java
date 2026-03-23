@@ -12,8 +12,8 @@ public class Main {
         listaSolicitantes = crearSolicitudes();
         mostrarSolicitantes(listaSolicitantes);
         System.out.println("Generando claves únicas:");
-        guardarClaves(generadorClaves.generarClaves(listaSolicitantes));
-        mostrarClaves(cargarClaves());
+        GestionArchivo.guardarClaves(generadorClaves.generarClaves(listaSolicitantes));
+        mostrarClaves(GestionArchivo.cargarClaves());
     }
 
     private static void mostrarClaves(Set<Clave> clavesGeneradas) {
@@ -51,26 +51,6 @@ public class Main {
         listaSolicitantes.add(new Solicitud("Isabel", "Navarro Torres"));
 
     return listaSolicitantes;
-    }
-
-    private static void guardarClaves(Set<Clave> clavesGeneradas) {
-        try (FileOutputStream fileOutput = new FileOutputStream("claves.ser");
-            ObjectOutputStream output = new ObjectOutputStream(fileOutput)) {
-            output.writeObject(clavesGeneradas);
-        }  catch (IOException e) {
-            System.out.println("Error al guardar: "+e.getMessage());
-        }
-    }
-
-    private static Set<Clave> cargarClaves() {
-        Set<Clave> claves = null;
-        try (FileInputStream fileInput = new FileInputStream("claves.ser");
-            ObjectInputStream input = new ObjectInputStream(fileInput)) {
-            claves = (Set<Clave>) input.readObject();
-        } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Error al cargar: "+e.getMessage());
-        }
-        return claves;
     }
 
 }
